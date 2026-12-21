@@ -3,6 +3,7 @@ import { WEATHER_TYPES } from './jobs.js';
 import { RADIO_STATIONS, RADIO_TRACKS_PER_STATION } from './audio.js';
 import { aiNeed, aiHireCost, aiClusterCost, aiResearchRate, aiIncomeRate } from './special_places.js';
 import { ESCAPE_PLANS } from './prison.js';
+import { renderHudEditor } from './hud_config.js';
 
 export const APPS = [
   { id: 'phone', name: 'Телефон', icon: 'Phone', dock: true },
@@ -17,6 +18,7 @@ export const APPS = [
   { id: 'mail', name: 'Почта', icon: 'Mail' },
   { id: 'ai', name: 'ИИ-ЛАБ', icon: 'AppStore' },
   { id: 'cheats', name: 'Читы', icon: 'Settings' },
+  { id: 'hud', name: 'HUD', icon: 'Settings' },
   { id: 'taxi', name: 'Такси', icon: 'Phone' },
   { id: 'cardelivery', name: 'Доставка авто', icon: 'Phone' },
   { id: 'gang', name: 'Банда', icon: 'Contacts' },
@@ -1432,6 +1434,12 @@ IMPL.biz = ({ game, el, toast, rerender, setUpdate }) => {
   };
   draw();
   setUpdate(sync);
+};
+
+// ---------------------------------------------------------------- HUD
+IMPL.hud = ({ el }) => {
+  el.innerHTML = `${head('HUD')}<div class="ph-pane"><div id="ph-hud-editor"></div></div>`;
+  renderHudEditor(el.querySelector('#ph-hud-editor'));
 };
 
 export function renderApp(id, api) {

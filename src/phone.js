@@ -59,6 +59,9 @@ export class Phone {
     this.elBatt = this.root.querySelector('.ph-batt i');
 
     this.renderHome();
+    // iOS WKWebView + body touch-action:none блокирует нативный скролл — тянем scrollTop вручную.
+    this._bindScroll(this.elApp);
+    this._bindScroll(this.elGrid);
 
     this.root.addEventListener('click', (e) => {
       const appBtn = e.target.closest('.ph-icon[data-app]');
@@ -74,6 +77,37 @@ export class Phone {
     const dim = this.root.querySelector('.ph-dim');
     if (dim) dim.addEventListener('pointerdown', (e) => { e.preventDefault(); this.close(); });
     this.syncClock(true);
+  }
+
+  _bindScroll(el) {
+    if (!el) return;
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      drag = { id: e.pointerId, y: e.clientY, top: el.scrollTop, moved: 0 };
+    }, { passive: true });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dy) > drag.moved) drag.moved = Math.abs(dy);
+      if (drag.moved > 6) {
+        el.scrollTop = drag.top - dy;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (moved > 8) {
+        const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        el.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', swallow, true), 350);
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
   }
 
   renderHome() {

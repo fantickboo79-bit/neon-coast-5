@@ -709,9 +709,9 @@
   #phone.hidden { display: none; }
   .ph-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(6,10,20,.42), rgba(2,4,10,.78)); }
   .ph-device {
-    --ph-h: min(88vh, 730px);
-    position: relative; height: var(--ph-h); width: calc(var(--ph-h) * 0.495);
-    font-size: calc(var(--ph-h) / 45);
+    --ph-h: min(92vh, 760px);
+    position: relative; height: var(--ph-h); width: calc(var(--ph-h) * 0.5);
+    font-size: calc(var(--ph-h) / 37);
     border-radius: 3.1em;
     background: linear-gradient(100deg, #f4e0c4 0%, #e2bd91 12%, #c99a6b 38%, #f0d7b6 55%, #cfa274 78%, #a97c52 100%);
     box-shadow: 0 0 0 .09em #8b6844, 0 0 0 .22em #3a2a1c, 0 2.2em 5em rgba(0,0,0,.75), 0 0 3.5em rgba(255,190,120,.16);
@@ -748,14 +748,14 @@
     background: linear-gradient(rgba(10,14,28,.28), rgba(10,14,28,.42)), url('./assets/phone/wall/Wallpaper.jpg') center/cover no-repeat;
   }
   .ph-home.hidden, .ph-app.hidden { display: none; }
-  .ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .62em .35em; align-content: start; flex: 1; overflow-y: auto; scrollbar-width: none; }
+  .ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .62em .35em; align-content: start; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .ph-grid::-webkit-scrollbar { display: none; }
   .ph-icon { display: flex; flex-direction: column; align-items: center; gap: .22em; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: #fff; }
   .ph-ico { width: 2.9em; height: 2.9em; border-radius: .78em; overflow: hidden; display: block; box-shadow: 0 .18em .4em rgba(0,0,0,.45); transition: transform .12s; background: #fff; }
   .ph-icon:hover .ph-ico { transform: scale(1.07); }
   .ph-icon:active .ph-ico { transform: scale(.93); }
   .ph-ico img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
-  .ph-label { font-size: .5em; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); white-space: nowrap; max-width: 6.2em; overflow: hidden; text-overflow: ellipsis; }
+  .ph-label { font-size: .58em; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); white-space: nowrap; max-width: 6.2em; overflow: hidden; text-overflow: ellipsis; }
   .ph-dots { display: flex; justify-content: center; gap: .35em; padding: .35em 0 .3em; }
   .ph-dots i { width: .36em; height: .36em; border-radius: 50%; background: rgba(255,255,255,.4); display: block; }
   .ph-dots i.on { background: #fff; }
@@ -765,6 +765,7 @@
   .ph-app {
     position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; color: #f4f6fa;
     background-position: center; background-size: cover; scrollbar-width: none;
+    touch-action: pan-y; -webkit-overflow-scrolling: touch;
   }
   .ph-app::-webkit-scrollbar { display: none; }
   .ph-app.ph-open-anim { animation: phOpen .22s ease-out; }
@@ -789,13 +790,13 @@
   .ph-head {
     position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .5em;
     padding: .55em .7em .5em; background: rgba(16,16,24,.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255,255,255,.08); font-size: .82em;
+    border-bottom: 1px solid rgba(255,255,255,.08); font-size: .95em;
   }
   .ph-head b { font-size: 1.05em; letter-spacing: .3px; }
   .ph-head span { margin-left: auto; font-size: .78em; color: rgba(255,255,255,.55); }
   .ph-back { background: rgba(255,255,255,.1); border: 0; color: #6fd8ff; width: 1.7em; height: 1.7em; border-radius: 50%; font-size: 1.25em; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit; padding: 0 0 .08em; }
   .ph-back:hover { background: rgba(111,216,255,.22); }
-  .ph-pane { padding: .8em; font-size: .78em; display: flex; flex-direction: column; gap: .65em; }
+  .ph-pane { padding: .8em; font-size: .94em; display: flex; flex-direction: column; gap: .65em; }
   .ph-pane h3 { margin: 0; font-size: 1.05em; letter-spacing: .5px; color: #ffd36a; }
   .ph-pane p { margin: 0; line-height: 1.5; color: rgba(240,246,255,.9); }
   .ph-note { font-size: .92em; line-height: 1.45; color: rgba(230,240,255,.72); background: rgba(255,255,255,.07); border-radius: .7em; padding: .65em .8em; }
@@ -1138,42 +1139,42 @@
 
   /* ===== phone / touch readability: larger HUD, title, panels ===== */
   @media (max-width: 900px), (pointer: coarse) {
-    #plate { left: 10px; top: 10px; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 13px; }
-    #plate-ava { width: 52px; height: 52px; font-size: 26px; border-radius: 14px; }
-    #plate-name { font-size: 22px; letter-spacing: 1px; }
-    #plate-role { font-size: 14px; }
-    #plate-meta { font-size: 12px; letter-spacing: 1.4px; }
-    #topright { top: 10px; right: 10px; }
-    #wanted { font-size: 24px; height: 26px; }
-    #cash { font-size: 36px; }
-    #clock { font-size: 15px; letter-spacing: 2px; }
-    #district { font-size: 13px; letter-spacing: 1.6px; }
-    #mission { top: 96px; left: 10px; max-width: 58vw; padding: 8px 12px; }
-    #mission-title { font-size: 12px; letter-spacing: 2px; }
-    #mission-text { font-size: 16px; }
-    #mission-time { font-size: 14px; }
-    #bottomleft { left: 10px; bottom: 10px; gap: 8px; }
-    #map-ring, #minimap { width: 126px; height: 126px; border-radius: 12px; }
-    #bars { width: 128px; gap: 5px; }
-    .bar { height: 18px; }
-    .bar b { font-size: 11px; line-height: 17px; letter-spacing: 1.2px; }
+    #plate { left: 8px; top: 8px; gap: 6px; padding: 5px 12px 5px 5px; border-radius: 12px; max-width: 60vw; }
+    #plate-ava { width: 42px; height: 42px; font-size: 21px; border-radius: 11px; }
+    #plate-name { font-size: 18px; letter-spacing: .8px; }
+    #plate-role { font-size: 12px; }
+    #plate-meta { font-size: 10px; letter-spacing: 1px; }
+    #topright { top: 8px; right: 8px; }
+    #wanted { font-size: 18px; height: 20px; gap: 3px; }
+    #cash { font-size: 28px; }
+    #clock { font-size: 12px; letter-spacing: 1.6px; }
+    #district { font-size: 11px; letter-spacing: 1.2px; }
+    #mission { top: 68px; left: 8px; max-width: 62vw; padding: 7px 10px; }
+    #mission-title { font-size: 10px; letter-spacing: 1.8px; margin-bottom: 2px; }
+    #mission-text { font-size: 14px; }
+    #mission-time { font-size: 12px; margin-top: 3px; }
+    #bottomleft { left: 8px; bottom: 156px; gap: 6px; }
+    #map-ring, #minimap { width: 92px; height: 92px; border-radius: 10px; }
+    #bars { width: 96px; gap: 4px; padding-bottom: 2px; }
+    .bar { height: 16px; }
+    .bar b { font-size: 10px; line-height: 15px; letter-spacing: .8px; left: 5px; }
     #hotbar { display: none; }
-    #weapon { right: 10px; bottom: 10px; min-width: 148px; padding: 8px 12px; }
-    #wname { font-size: 13px; letter-spacing: 1.6px; }
-    #wammo { font-size: 38px; }
-    #wammo small { font-size: 16px; }
-    #speedo { right: 10px; bottom: 112px; }
-    #spd { font-size: 48px; }
-    #speedo small { font-size: 12px; }
-    #tach { width: 130px; height: 8px; }
-    #gear { min-width: 38px; height: 38px; font-size: 23px; }
-    #notify { right: 10px; top: 36%; }
-    #notify div { font-size: 17px; padding: 9px 13px; max-width: 78vw; }
-    #hint { bottom: 124px; max-width: 88vw; font-size: 16px; padding: 9px 14px; line-height: 1.35; }
-    #btn-pause { width: 50px; height: 40px; font-size: 17px; top: 116px; right: 10px; transform: none; }
+    #weapon { right: 8px; top: 134px; bottom: auto; min-width: 112px; padding: 6px 10px; border-radius: 11px; }
+    #wname { font-size: 10px; letter-spacing: 1.2px; }
+    #wammo { font-size: 28px; }
+    #wammo small { font-size: 13px; }
+    #speedo { right: 8px; bottom: 398px; }
+    #spd { font-size: 40px; }
+    #speedo small { font-size: 10px; }
+    #tach { width: 110px; height: 7px; }
+    #gear { min-width: 32px; height: 32px; font-size: 19px; }
+    #notify { right: 8px; top: 30%; }
+    #notify div { font-size: 15px; padding: 7px 10px; max-width: 70vw; }
+    #hint { bottom: auto; top: 40%; max-width: 86vw; font-size: 15px; padding: 8px 12px; line-height: 1.3; }
+    #btn-pause { width: 46px; height: 36px; font-size: 15px; top: 92px; right: 8px; transform: none; }
     #btn-pause:hover, #btn-pause:active { transform: scale(.96); }
-    #compass { width: 200px; height: 36px; font-size: 12px; }
-    #crosshair { transform: scale(1.35); }
+    #compass { left: auto; right: 8px; top: auto; bottom: 156px; transform: none; width: 132px; height: 30px; font-size: 10px; }
+    #crosshair { transform: scale(1.3); }
 
     #title .t-stage { padding: 0 18px; }
     .t-left { max-width: 94vw; }
@@ -1212,6 +1213,43 @@
     #bigmap #bm-card { touch-action: pan-y; }
     #bm-close-btn { font-size: 14px; padding: 10px 16px; letter-spacing: 1.5px; }
   }
+
+  /* ===== HUD editor ===== */
+  .hud-editor { display: flex; flex-direction: column; gap: 10px; }
+  .hud-editor-head { display: flex; flex-direction: column; gap: 3px; }
+  .hud-editor-head b { font-size: 15px; letter-spacing: 1.5px; color: #ffe6c2; }
+  .hud-editor-head span { font-size: 12px; color: rgba(255,228,198,.55); }
+  .hud-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,196,110,.14); color: #f5ecdf; font-family: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+  .hud-row.on { border-color: rgba(255,196,110,.5); background: rgba(255,170,70,.1); }
+  .hud-row-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hud-row-txt b { font-size: 14px; letter-spacing: 1px; }
+  .hud-row-txt em { font-style: normal; font-size: 11px; color: rgba(255,228,198,.55); line-height: 1.3; }
+  .hud-sw { width: 44px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.12); position: relative; flex: none; transition: background .15s; }
+  .hud-sw i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #8b8b8b; transition: transform .15s, background .15s; }
+  .hud-row.on .hud-sw { background: rgba(255,179,71,.45); }
+  .hud-row.on .hud-sw i { transform: translateX(20px); background: #ffcf6e; }
+  .hud-reset { align-self: flex-start; padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(255,196,110,.45); background: rgba(255,170,70,.12); color: #ffe6c2; font-family: inherit; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; cursor: pointer; }
+  .ph-pane .hud-rows { grid-template-columns: 1fr; gap: 6px; }
+  .ph-pane .hud-row { padding: 8px 10px; }
+  .ph-pane .hud-row-txt b { font-size: .95em; }
+  .ph-pane .hud-row-txt em { font-size: .72em; }
+  .ph-pane .hud-editor-head b { font-size: 1.05em; }
+  .ph-pane .hud-editor-head span { font-size: .78em; }
+  .ph-pane .hud-reset { font-size: .82em; padding: .6em 1em; }
+
+  body.hud-off-plate #plate,
+  body.hud-off-topright #topright,
+  body.hud-off-mission #mission,
+  body.hud-off-minimap #bottomleft,
+  body.hud-off-weapon #weapon,
+  body.hud-off-speedo #speedo,
+  body.hud-off-compass #compass,
+  body.hud-off-hint #hint,
+  body.hud-off-notify #notify,
+  body.hud-off-crosshair #crosshair,
+  body.hud-off-pausebtn #btn-pause,
+  body.hud-off-hotbar #hotbar { display: none !important; }
 </style>
 </head>
 <body>
@@ -1328,6 +1366,7 @@
         <button data-ptab="resume" class="on"><b>▶</b><span>ПРОДОЛЖИТЬ<em>Вернуться в игру</em></span></button>
         <button data-ptab="character"><b>☺</b><span>ПЕРСОНАЖ<em>Сменить героя на ходу</em></span></button>
         <button data-ptab="settings"><b>⚙</b><span>НАСТРОЙКИ<em>Графика · звук · управление</em></span></button>
+        <button data-ptab="hud"><b>▦</b><span>HUD<em>Убрать или вернуть элементы</em></span></button>
         <button data-ptab="exit"><b>⏻</b><span>В ГЛАВНОЕ МЕНЮ<em>Сохранение и выход</em></span></button>
       </nav>
       <div class="pause-foot">
@@ -1400,6 +1439,11 @@
             <button class="pbtn small" id="btn-settings-map"><b>▣</b><span>ОТКРЫТЬ КАРТУ</span></button>
           </div>
         </div>
+      </div>
+
+      <div class="ppanel" data-ppanel="hud">
+        <div class="pp-head"><span class="pp-kicker">ИНТЕРФЕЙС</span><h2>ЭЛЕМЕНТЫ HUD</h2><p>Включай и выключай плашки на экране. Настройка сохраняется автоматически.</p></div>
+        <div id="pause-hud-editor"></div>
       </div>
 
       <div class="ppanel" data-ppanel="exit">

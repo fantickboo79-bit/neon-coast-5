@@ -201,8 +201,7 @@ export class TitleMenu {
         <div class="badge">${c.id === 'alexey' ? 'ОСНОВНОЙ ГЕРОЙ' : c.id === 'chop' ? 'ЛЕГЕНДА РАЙОНА' : c.id === 'ludma' ? 'СУПЕРСИЛА' : c.id === 'badym' ? 'БОГАТЕЙ' : 'ПЁС-ГИГАНТ'}</div>
         <h4>${c.name}</h4>
         <div class="role">${c.role}</div>
-        <div class="tag">${c.tag}</div>
-        <ul>${c.abilities.map((a) => `<li>${a}</li>`).join('')}</ul>
+        <div class="tag">${c.short || c.desc}</div>
       </button>`).join('');
     this.el.card.classList.add('wide');
     this.el.card.innerHTML = `

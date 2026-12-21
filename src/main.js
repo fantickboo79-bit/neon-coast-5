@@ -11,6 +11,7 @@ import {
 } from './actors.js';
 import { PARKING } from './cityextra.js';
 import { HUD } from './hud.js';
+import { initHudConfig, renderHudEditor } from './hud_config.js';
 import { AudioSys } from './audio.js';
 import { Intro } from './intro.js';
 import { TitleMenu, readSave, writeSave } from './title.js';
@@ -243,6 +244,7 @@ class Game {
     this.lookDx = 0;
     this.lookDy = 0;
 
+    initHudConfig();
     this.hud = new HUD();
     this.audio = new AudioSys();
     this.rng = Math.random;
@@ -800,9 +802,42 @@ class Game {
       if (this.touch) this.touch.setEnabled(e.target.checked);
       else this.touchForce = e.target.checked;
     };
+    this._bindTouchScroll(document.querySelector('.pause-main'));
     this.renderPauseChars();
     this.updateStats();
     this.syncCharButtons();
+  }
+
+  // Ручной скролл для touch: body { touch-action:none } глушит нативный скролл в WKWebView.
+  _bindTouchScroll(el) {
+    if (!el) return;
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      drag = { id: e.pointerId, y: e.clientY, top: el.scrollTop, moved: 0 };
+    }, { passive: true });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dy) > drag.moved) drag.moved = Math.abs(dy);
+      if (drag.moved > 6) {
+        el.scrollTop = drag.top - dy;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (moved > 8) {
+        const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        el.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', swallow, true), 350);
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
   }
 
   pauseTab(name) {
@@ -810,7 +845,13 @@ class Game {
     tabs.forEach((b) => b.classList.toggle('on', b.dataset.ptab === name));
     document.querySelectorAll('.ppanel').forEach((p) => p.classList.toggle('on', p.dataset.ppanel === name));
     if (name === 'character') this.renderPauseChars();
+    if (name === 'hud') this.renderHudPanel();
     this.audio.uiOpen?.();
+  }
+
+  renderHudPanel() {
+    const box = document.getElementById('pause-hud-editor');
+    if (box) renderHudEditor(box);
   }
 
   renderPauseChars() {
