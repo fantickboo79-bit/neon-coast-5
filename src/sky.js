@@ -148,7 +148,13 @@ export class SkySystem {
     this.cloudMatB = new THREE.SpriteMaterial({
       map: this.cloudTex, transparent: true, opacity: 0.62, depthWrite: false, fog: false, toneMapped: false, color: 0xeaf2ff,
     });
-    // облака: группы спрайтов, дрейфуют по ветру и заворачиваются по кругу
+    // облака: группы спрайтов, дрейфуют по ветру и заворачиваются по кругу.
+    // На мобильных (iOS WKWebView/WebGL) спрайты-облака рисуются чёрным диском —
+    // небо остаётся чистым, облака только на десктопе.
+    if (this.game.isMobile) {
+      this.built = true;
+      return;
+    }
     const group = new THREE.Group();
     group.name = 'clouds';
     for (let i = 0; i < 42; i++) {
