@@ -43,7 +43,44 @@ export class TitleMenu {
     this._onKey = (e) => this.onKey(e);
     window.addEventListener('keydown', this._onKey);
     window.addEventListener('resize', () => this.fit());
+    this._bindPanelScroll();
     this.fit();
+  }
+
+  // iOS WKWebView + body touch-action:none блокирует нативный скролл карточки —
+  // тянем scrollTop вручную по pointermove, клик после протяжки гасим.
+  _bindPanelScroll() {
+    const card = this.el.card;
+    let drag = null;
+    card.addEventListener('pointerdown', (e) => {
+      drag = { id: e.pointerId, y: e.clientY, top: card.scrollTop, moved: 0 };
+    }, { passive: true });
+    card.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dy) > drag.moved) drag.moved = Math.abs(dy);
+      if (drag.moved > 5) {
+        card.scrollTop = drag.top - dy;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (moved > 8) {
+        const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+        card.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => card.removeEventListener('click', swallow, true), 350);
+      }
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    card.addEventListener('pointerleave', end);
+  }
+
+  _setPanelMode(on) {
+    document.body.classList.toggle('tpanel', !!on);
   }
 
   // арт 16:9 вписан в экран через contain: .t-stage уже центрирован CSS, тут только --k для эффектов
@@ -63,6 +100,7 @@ export class TitleMenu {
     this.el.panel.classList.add('hidden');
     this.el.exit.classList.add('hidden');
     this.openPanel = null;
+    this._setPanelMode(false);
     this.clearTaff();
     this.fit();
     this.select(0);
@@ -75,6 +113,7 @@ export class TitleMenu {
     this.el.panel.classList.add('hidden');
     this.el.exit.classList.add('hidden');
     this.openPanel = null;
+    this._setPanelMode(false);
     this.clearTaff();
   }
 
@@ -184,6 +223,8 @@ export class TitleMenu {
     this.el.card.querySelector('#t-start').onclick = () => g.startFromTitle(this.selChar);
     this.el.card.querySelector('#ts-back').onclick = () => this.closePanel();
     this.el.panel.classList.remove('hidden');
+    this.el.card.scrollTop = 0;
+    this._setPanelMode(true);
   }
 
   openSettings() {
@@ -229,6 +270,8 @@ export class TitleMenu {
     };
     this.el.card.querySelector('#ts-back').onclick = () => this.closePanel();
     this.el.panel.classList.remove('hidden');
+    this.el.card.scrollTop = 0;
+    this._setPanelMode(true);
   }
 
   openCredits() {
@@ -260,12 +303,15 @@ export class TitleMenu {
       <button class="back" id="ts-back">← НАЗАД (ESC)</button>`;
     this.el.card.querySelector('#ts-back').onclick = () => this.closePanel();
     this.el.panel.classList.remove('hidden');
+    this.el.card.scrollTop = 0;
+    this._setPanelMode(true);
   }
 
   closePanel() {
     this.openPanel = null;
     this.el.panel.classList.add('hidden');
     this.el.card.classList.remove('wide');
+    this._setPanelMode(false);
   }
 
   onKey(e) {

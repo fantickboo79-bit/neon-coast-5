@@ -9,9 +9,10 @@ export class TouchControls {
     this._joy = { x: 0, y: 0 };
     this._lookLast = { x: 0, y: 0 };
     this._buildDom();
-    const auto = (typeof window !== 'undefined') && (
-      ('ontouchstart' in window) || (navigator.maxTouchPoints > 0)
-    ) && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    const touchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const auto = touchCapable && (coarse || /iPhone|iPad|iPod|Android|Mobile/i.test(ua));
     if (auto) this.setEnabled(true);
   }
 
