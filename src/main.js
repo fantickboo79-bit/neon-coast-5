@@ -139,6 +139,21 @@ class Game {
     this.started = false;
     this.quality = 'medium';
     if (this.isMobile) this.quality = 'low';
+    // Пользовательские настройки графики (пауза → Настройки), переживают перезапуск.
+    this.drawDist = null;
+    this.renderScale = 100;
+    this.shadowsPref = null;
+    try {
+      const raw = localStorage.getItem('gta6_gfx_v1');
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s.autoFps === false) this.autoFps = false;
+        if (Number.isFinite(s.drawDist)) this.drawDist = Math.max(400, Math.min(2000, s.drawDist));
+        if (Number.isFinite(s.renderScale)) this.renderScale = Math.max(60, Math.min(200, s.renderScale));
+        if (typeof s.shadowsPref === 'boolean') this.shadowsPref = s.shadowsPref;
+        if (['low', 'medium', 'high', 'ultra'].includes(s.quality)) this.quality = s.quality;
+      }
+    } catch (err) { /* damaged settings -> defaults */ }
 
     this.keys = Object.create(null);
     this.mouse = { dx: 0, dy: 0, left: false, right: false };
@@ -783,6 +798,28 @@ class Game {
       b.onclick = () => this.pauseTab(b.dataset.ptab);
     });
     $('quality').onchange = (e) => this.setQuality(e.target.value);
+    const dd = $('drawdist'), ddV = $('drawdist-v');
+    if (dd) dd.oninput = (e) => {
+      const v = Number(e.target.value);
+      this.drawDist = v;
+      if (ddV) ddV.textContent = v + ' м';
+      this.applyQuality();
+      this.saveGfxSettings();
+    };
+    const rr = $('renderres'), rrV = $('renderres-v');
+    if (rr) rr.oninput = (e) => {
+      const v = Number(e.target.value);
+      this.renderScale = v;
+      if (rrV) rrV.textContent = v + '%';
+      this.applyQuality();
+      this.saveGfxSettings();
+    };
+    const sh = $('shadows');
+    if (sh) sh.onchange = (e) => {
+      this.shadowsPref = e.target.checked;
+      this.applyQuality();
+      this.saveGfxSettings();
+    };
     const vol = $('volume'), volV = $('volume-v');
     if (vol) vol.oninput = (e) => {
       this.audio.setVolume(Number(e.target.value) / 100);
@@ -794,7 +831,7 @@ class Game {
       if (sensV) sensV.textContent = e.target.value + '%';
     };
     const af = $('autofps');
-    if (af) af.onchange = (e) => { this.autoFps = e.target.checked; };
+    if (af) af.onchange = (e) => { this.autoFps = e.target.checked; this.saveGfxSettings(); };
     const vib = $('vibro');
     if (vib) vib.onchange = (e) => { this.vibEnabled = e.target.checked; };
     const tc = $('touchctl');
@@ -903,6 +940,19 @@ class Game {
     if (s2) s2.textContent = `Здоровье: ${Math.round(this.player.health)} / ${this.player.maxHealth} · Броня: ${Math.round(this.player.armor || 0)} · Розыск: ${this.wanted}/6 · Заданий: ${this.missionsDone} · Убийств: ${this.kills}`;
     const q = $('quality');
     if (q) q.value = this.quality;
+    const dd = $('drawdist'), ddV = $('drawdist-v');
+    if (dd) {
+      const far = Math.round(this.drawDist || (this.camera && this.camera.far) || 900);
+      dd.value = String(Math.max(400, Math.min(2000, far)));
+      if (ddV) ddV.textContent = dd.value + ' м';
+    }
+    const rr = $('renderres'), rrV = $('renderres-v');
+    if (rr) {
+      rr.value = String(this.renderScale || 100);
+      if (rrV) rrV.textContent = rr.value + '%';
+    }
+    const sh = $('shadows');
+    if (sh) sh.checked = this.shadowsPref === null || this.shadowsPref === undefined ? this.quality !== 'low' : !!this.shadowsPref;
     const vol = $('volume'), volV = $('volume-v');
     if (vol) { vol.value = Math.round((this.audio?.volume ?? 0.65) * 100); if (volV) volV.textContent = vol.value; }
     const sens = $('sens'), sensV = $('sens-v');
@@ -1021,6 +1071,8 @@ class Game {
     this.quality = q;
     this.applyQuality();
     this.syncMenuControls();
+    this.syncPauseUI();
+    this.saveGfxSettings();
   }
 
   setTod(v) {
@@ -1093,7 +1145,7 @@ class Game {
     this.missionsDone = s.missionsDone || 0;
     this.kills = s.kills || 0;
     if (typeof s.tod === 'number') this.setTod(s.tod);
-    if (s.quality) this.setQuality(this.isMobile ? 'low' : s.quality);
+    if (s.quality) this.setQuality(s.quality);
     if (s.character && CHARACTERS[s.character]) this.pendingChar = s.character;
     if (this.jobs) {
       this.jobs.bank = s.bank || 0;
@@ -1245,12 +1297,11 @@ class Game {
   applyQuality() {
     const q = this.quality;
     const dpr = window.devicePixelRatio || 1;
-    let pr = q === 'ultra' ? Math.min(dpr, 1.25)
-      : q === 'high' ? Math.min(dpr, 1.0)
-        : q === 'low' ? 0.7 : 0.9;
-    // Phones render at native-ish resolution so the image stays sharp; cost is
-    // trimmed through shadows/bloom/far instead of a blurry upscaled buffer.
-    if (this.isMobile) pr = Math.min(dpr, q === 'low' ? 1.5 : q === 'medium' ? 1.75 : 2.0);
+    const scale = Math.max(0.5, Math.min(2.5, (this.renderScale || 100) / 100));
+    let pr;
+    if (this.isMobile) pr = Math.min(dpr, q === 'low' ? 1.5 : q === 'medium' ? 1.75 : 2.0) * scale;
+    else pr = (q === 'ultra' ? Math.min(dpr, 1.25) : q === 'high' ? Math.min(dpr, 1.0) : q === 'low' ? 0.7 : 0.9) * scale;
+    pr = Math.max(0.5, Math.min(3, pr));
     this._basePr = pr;
     this._dynPr = 0;
     this._perfAcc = 0; this._perfN = 0;
@@ -1267,15 +1318,26 @@ class Game {
       this.bloom.radius = 0.35;
     }
     if (this.world) this.world.setQuality(q);
-    if (this.isMobile) {
-      const far = q === 'low' ? 480 : q === 'medium' ? 600 : 700;
-      if (this.camera.far !== far) {
-        this.camera.far = far;
-        this.camera.updateProjectionMatrix();
-        if (this.world && this.world.syncSky) this.world.syncSky(this.camera);
-      }
+    const shOn = this.shadowsPref === null || this.shadowsPref === undefined ? q !== 'low' : !!this.shadowsPref;
+    if (this.world && this.world.setShadows) this.world.setShadows(shOn);
+    const farMobile = q === 'low' ? 700 : q === 'medium' ? 900 : q === 'high' ? 1200 : 1500;
+    const farDesktop = q === 'low' ? 1400 : q === 'medium' ? 2000 : q === 'high' ? 2600 : 3200;
+    const far = this.drawDist || (this.isMobile ? farMobile : farDesktop);
+    if (this.camera.far !== far) {
+      this.camera.far = far;
+      this.camera.updateProjectionMatrix();
+      if (this.world && this.world.syncSky) this.world.syncSky(this.camera);
     }
     this.resize();
+  }
+
+  saveGfxSettings() {
+    try {
+      localStorage.setItem('gta6_gfx_v1', JSON.stringify({
+        quality: this.quality, autoFps: this.autoFps !== false,
+        drawDist: this.drawDist, renderScale: this.renderScale, shadowsPref: this.shadowsPref,
+      }));
+    } catch (err) { /* storage disabled -> settings live for the session */ }
   }
 
   startGame() {

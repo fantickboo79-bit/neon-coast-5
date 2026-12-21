@@ -1171,8 +1171,7 @@
     #notify { right: 8px; top: 30%; }
     #notify div { font-size: 15px; padding: 7px 10px; max-width: 70vw; }
     #hint { bottom: auto; top: 40%; max-width: 86vw; font-size: 15px; padding: 8px 12px; line-height: 1.3; }
-    #btn-pause { width: 46px; height: 36px; font-size: 15px; top: 92px; right: 8px; transform: none; }
-    #btn-pause:hover, #btn-pause:active { transform: scale(.96); }
+    #btn-pause { display: none; }
     #compass { left: auto; right: 8px; top: auto; bottom: 156px; transform: none; width: 132px; height: 30px; font-size: 10px; }
     #crosshair { transform: scale(1.3); }
 
@@ -1249,6 +1248,7 @@
   body.hud-off-notify #notify,
   body.hud-off-crosshair #crosshair,
   body.hud-off-pausebtn #btn-pause,
+  body.hud-off-pausebtn #t-pause,
   body.hud-off-hotbar #hotbar { display: none !important; }
 </style>
 </head>
@@ -1423,6 +1423,9 @@
                 <option value="ultra">Ультра</option>
               </select>
             </div>
+            <div class="row"><span>Дальность прорисовки</span><input id="drawdist" type="range" min="400" max="2000" step="50" value="900"><b id="drawdist-v">900</b></div>
+            <div class="row"><span>Чёткость (разрешение)</span><input id="renderres" type="range" min="60" max="200" step="5" value="100"><b id="renderres-v">100%</b></div>
+            <div class="row"><span>Тени</span><input id="shadows" type="checkbox" checked><em class="dim">тени от солнца и машин</em></div>
             <div class="row"><span>Авто-оптимизация</span><input id="autofps" type="checkbox" checked><em class="dim">снижает детали при FPS &lt; 45</em></div>
             <h3>ЗВУК</h3>
             <div class="row"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="65"><b id="volume-v">65</b></div>

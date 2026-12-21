@@ -50,6 +50,7 @@ export class TouchControls {
 #t-laser { left:16px; bottom:234px; background:rgba(130,30,120,0.55); }
 #t-roar { left:80px; bottom:234px; background:rgba(130,85,20,0.55); }
 #t-crush { left:144px; bottom:234px; background:rgba(130,30,30,0.55); }
+#t-pause { position:absolute; top:84px; right:8px; width:54px; height:44px; border-radius:12px; font-size:18px; letter-spacing:1px; background:rgba(40,30,12,0.62); border-color:rgba(255,200,110,0.55); color:#ffe2a8; z-index:2; }
 #t-exit { position:fixed; top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + 10px); z-index:90; display:none; pointer-events:auto; touch-action:manipulation; padding:12px 18px; border-radius:12px; background:rgba(140,24,30,0.9); border:2px solid #ffb0b0; color:#fff; font-weight:900; font-size:16px; letter-spacing:1px; text-shadow:0 1px 2px rgba(0,0,0,0.7); box-shadow:0 6px 22px rgba(0,0,0,0.6); user-select:none; -webkit-user-select:none; }
 #t-exit.on { display:block; }
 #t-exit:active { transform:scale(0.96); }
@@ -75,6 +76,7 @@ export class TouchControls {
       <div id="t-map" class="t-btn small">КАРТА</div>
       <div id="t-wpn" class="t-btn small">ОРУЖ</div>
       <div id="t-view" class="t-btn small">ВИД</div>
+      <div id="t-pause" class="t-btn">II</div>
       <div id="t-fly" class="t-btn small t-ability">ЛЁТ</div>
       <div id="t-down" class="t-btn small t-ability">ВНИЗ</div>
       <div id="t-laser" class="t-btn small t-ability">ЛАЗЕР</div>
@@ -210,6 +212,12 @@ export class TouchControls {
     hold(root.querySelector('#t-phone'), () => tapKey('KeyH'));
     hold(root.querySelector('#t-map'), () => tapKey('KeyM'));
     hold(root.querySelector('#t-view'), () => tapKey('KeyV'));
+    root.querySelector('#t-pause').addEventListener('pointerdown', (e) => {
+      if (!this.enabled) return;
+      e.preventDefault(); e.stopPropagation();
+      const g = this.game;
+      if (g.started && !g.paused && !(g.phone && g.phone.isOpen) && !g.hud.bigMapOpen) g.pause(true);
+    });
     hold(root.querySelector('#t-wpn'), () => {
       const g = this.game;
       const order = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'rpg', 'minigun', 'pva', 'hammer'];
