@@ -1,0 +1,43 @@
+name: NeonCoast5
+options:
+  bundleIdPrefix: com.neoncoast
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+targets:
+  NeonCoast5:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: NeonCoast5
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neoncoast.five
+        PRODUCT_NAME: NeonCoast5
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: NeonCoast5/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+        ENABLE_BITCODE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    preBuildScripts:
+      - name: Copy www assets
+        script: |
+          set -e
+          SRC="$SRCROOT/../"
+          DST="$SRCROOT/NeonCoast5/www"
+          rm -rf "$DST"
+          mkdir -p "$DST"
+          cp "$SRC/index.html" "$DST/index.html"
+          cp -R "$SRC/src" "$DST/src"
+          cp -R "$SRC/vendor" "$DST/vendor"
+          cp -R "$SRC/assets" "$DST/assets"
+          echo "www copied: $(find "$DST" -type f | wc -l) files"

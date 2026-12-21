@@ -1,0 +1,7 @@
+android/build/
+android/assets/www/
+android/*.apk
+android/debug.keystore
+ios/NeonCoast5/www/
+ios/build/
+*.log
