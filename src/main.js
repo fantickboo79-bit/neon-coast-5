@@ -775,6 +775,12 @@ class Game {
     if (cancel) cancel.onclick = () => this.pause(false);
     const pauseBtn = $('btn-pause');
     if (pauseBtn) pauseBtn.onclick = () => { if (this.started && !this.paused) this.pause(true); };
+    const pauseClose = $('pause-close');
+    if (pauseClose) {
+      const closePause = (e) => { e.preventDefault(); e.stopPropagation(); this.pause(false); };
+      pauseClose.addEventListener('pointerdown', closePause);
+      pauseClose.addEventListener('click', (e) => { e.preventDefault(); });
+    }
     const openMapFromPause = () => {
       this.pause(false);
       if (!this.hud.bigMapOpen) this.hud.toggleBigMap(this);
@@ -1356,6 +1362,7 @@ class Game {
     this.paused = on;
     if (on && this.phone && this.phone.isOpen) this.phone.close();
     this.hud.el.menu.classList.toggle('hidden', !on);
+    if (this.hud.el.menu.parentElement === this.hud.el.hud) this.hud.el.hud.classList.toggle('menu-open', on);
     if (on) {
       document.exitPointerLock?.();
       try { this.audio?.ctx?.suspend?.(); } catch (e) { /* audio not ready */ }

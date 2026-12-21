@@ -281,10 +281,12 @@ export class TouchControls {
     const g = this.game;
     if (!this.enabled) return;
     const show = g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active)
-      && !(g.phone && g.phone.isOpen) && !(g.neon4 && g.neon4.modalOpen) && !g.hud.bigMapOpen;
+      && !(g.phone && g.phone.isOpen) && !(g.neon4 && g.neon4.modalOpen) && !g.hud.bigMapOpen
+      && !(g.hud.el.menu && !g.hud.el.menu.classList.contains('hidden'));
     this.root.classList.toggle('on', show);
     const overlayOpen = !!(g.phone && g.phone.isOpen) || !!g.hud.bigMapOpen;
-    if (this.exitBtn) this.exitBtn.classList.toggle('on', this.enabled && overlayOpen && g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active));
+    const menuOpen = !!(g.hud.el.menu && !g.hud.el.menu.classList.contains('hidden'));
+    if (this.exitBtn) this.exitBtn.classList.toggle('on', this.enabled && overlayOpen && !menuOpen && g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active));
     const isLudma = g.charId === 'ludma';
     const isAbility = isLudma || g.charId === 'badym' || g.charId === 'bob';
     const abil = [['#t-fly', isLudma], ['#t-down', isLudma && !!g.flight], ['#t-laser', isLudma], ['#t-roar', isAbility], ['#t-crush', isAbility]];
