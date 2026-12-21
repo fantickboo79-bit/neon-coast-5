@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -53,4 +53,5 @@ jobs:
           name: NeonCoast5-unsigned-ipa
           path: NeonCoast5-unsigned.ipa
           retention-days: 14
+
 
