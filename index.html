@@ -376,6 +376,21 @@
   #bm-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   #bm-close { margin-top: 8px; font-size: 11px; letter-spacing: 2px; color: rgba(200,225,255,.55); text-align: right; }
   #bm-close b { color: #ffcf4a; }
+  #bm-close-btn { cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 2px; font-weight: 700; padding: 7px 14px; border-radius: 8px; color: #06131f; background: linear-gradient(180deg, #ffe08a, #ffb347); border: 1px solid #ffe08a; box-shadow: 0 0 16px -4px rgba(255,180,80,.8); touch-action: manipulation; }
+  @media (max-height: 640px), (max-width: 1000px) {
+    #bm-card { padding: 8px 10px; max-height: 97vh; max-width: 97vw; overflow: auto; }
+    #bm-head { margin-bottom: 4px; gap: 8px; align-items: center; }
+    #bm-head b { font-size: 13px; letter-spacing: 2px; }
+    #bm-coords { font-size: 9px; }
+    #bm-filters { gap: 3px; margin-bottom: 4px; }
+    #bm-filters button { font-size: 8px; padding: 3px 6px; letter-spacing: 1px; }
+    #bm-ctrl { gap: 3px; }
+    #bm-ctrl button { font-size: 8px; padding: 3px 6px; }
+    #bm-canvas { width: min(92vw, 900px); height: auto; max-height: 68vh; }
+    #bm-legend { font-size: 8px; gap: 3px 8px; margin-top: 4px; }
+    #bm-legend i { width: 6px; height: 6px; }
+    #bm-close { display: none; }
+  }
 
   .overlay {
     position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
@@ -1193,7 +1208,7 @@
 
 <div id="bigmap" class="hidden">
   <div id="bm-card">
-    <div id="bm-head"><b>NEON COAST 5 · КАРТА МИРА</b><span id="bm-coords">X 0 · Z 0</span></div>
+    <div id="bm-head"><b>NEON COAST 5 · КАРТА МИРА</b><span id="bm-coords">X 0 · Z 0</span><button id="bm-close-btn">✕ ЗАКРЫТЬ</button></div>
     <div id="bm-filters">
       <button data-f="poi" class="on">МЕСТА</button>
       <button data-f="traffic" class="on">ТРАНСПОРТ</button>

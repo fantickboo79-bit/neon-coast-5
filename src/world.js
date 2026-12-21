@@ -179,7 +179,7 @@ function makeFacadeTextures(styleName) {
       g.fillRect(0, r * ch - 3, S, 5);
     }
   } else if (styleName === 'modern') {
-    g.fillStyle = '#eef0f2';
+    g.fillStyle = '#b4b9be';
     for (let r = 0; r < rows; r++) g.fillRect(0, r * ch, S, ch * 0.36);
     g.fillStyle = 'rgba(40,46,54,0.35)';
     for (let r = 0; r < rows; r++) g.fillRect(0, r * ch + ch * 0.36 - 2, S, 2.5);
@@ -236,8 +236,8 @@ function makeFacadeTextures(styleName) {
       g.closePath(); g.fill();
 
       // рама / переплёт
-      g.strokeStyle = styleName === 'brick' ? 'rgba(248,240,226,0.8)'
-        : styleName === 'stucco' ? 'rgba(255,255,255,0.9)'
+      g.strokeStyle = styleName === 'brick' ? 'rgba(165,155,140,0.5)'
+        : styleName === 'stucco' ? 'rgba(170,175,180,0.55)'
           : 'rgba(16,20,26,0.85)';
       g.lineWidth = styleName === 'glass' ? 2.5 : 3.5;
       g.strokeRect(x, y, w, h);

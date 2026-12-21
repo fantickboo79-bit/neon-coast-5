@@ -723,6 +723,7 @@ export class HUD {
       this._bmClamp(); redraw();
     };
     btn('bm-zoom-in', () => zoomAt(1.3));
+    btn('bm-close-btn', () => { if (this.bigMapOpen) this.toggleBigMap(this._game); });
     btn('bm-zoom-out', () => zoomAt(1 / 1.3));
     btn('bm-center', () => { const v = this.bmView; v.zoom = 1; v.cx = 0; v.cz = 0; redraw(); });
     btn('bm-player', () => {

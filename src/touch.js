@@ -42,6 +42,13 @@ export class TouchControls {
 #t-phone { right:22px; bottom:272px; }
 #t-map { right:84px; bottom:262px; }
 #t-wpn { right:146px; bottom:212px; }
+#touch-ui .t-btn.t-ability { display:none; }
+#touch-ui .t-btn.t-ability.show { display:flex; }
+#t-fly { left:24px; bottom:178px; background:rgba(30,80,140,0.55); }
+#t-down { left:88px; bottom:178px; background:rgba(30,80,140,0.55); }
+#t-laser { left:24px; bottom:240px; background:rgba(130,30,120,0.55); }
+#t-roar { left:88px; bottom:240px; background:rgba(130,85,20,0.55); }
+#t-crush { left:152px; bottom:240px; background:rgba(130,30,30,0.55); }
 @media (max-width:760px) { #touch-joy { width:118px; height:118px; left:18px; bottom:18px; } #touch-joy .knob { width:50px; height:50px; margin:-25px 0 0 -25px; } }
 `;
     document.head.appendChild(st);
@@ -62,7 +69,12 @@ export class TouchControls {
       <div id="t-reload" class="t-btn small">R</div>
       <div id="t-phone" class="t-btn small">ТЕЛ</div>
       <div id="t-map" class="t-btn small">КАРТА</div>
-      <div id="t-wpn" class="t-btn small">ОРУЖ</div>`;
+      <div id="t-wpn" class="t-btn small">ОРУЖ</div>
+      <div id="t-fly" class="t-btn small t-ability">ЛЁТ</div>
+      <div id="t-down" class="t-btn small t-ability">ВНИЗ</div>
+      <div id="t-laser" class="t-btn small t-ability">ЛАЗЕР</div>
+      <div id="t-roar" class="t-btn small t-ability">КРИК</div>
+      <div id="t-crush" class="t-btn small t-ability">УДАР</div>`;
     document.body.appendChild(root);
     this.root = root;
     this.joy = root.querySelector('#touch-joy');
@@ -166,6 +178,13 @@ export class TouchControls {
     hold(root.querySelector('#t-jump'), () => { this.game.keys.Space = true; }, () => { this.game.keys.Space = false; });
     hold(root.querySelector('#t-act'), () => tapKey('KeyE'));
     hold(root.querySelector('#t-enter'), () => tapKey('KeyF'));
+    // Ludma / ability buttons: toggle flight, vertical down (Shift), hold laser (X), Q, Z
+    this._downHeld = false;
+    hold(root.querySelector('#t-fly'), () => tapKey('KeyC'));
+    hold(root.querySelector('#t-down'), () => { this._downHeld = true; }, () => { this._downHeld = false; });
+    hold(root.querySelector('#t-laser'), () => { this.game.keys.KeyX = true; }, () => { this.game.keys.KeyX = false; });
+    hold(root.querySelector('#t-roar'), () => tapKey('KeyQ'));
+    hold(root.querySelector('#t-crush'), () => tapKey('KeyZ'));
     hold(root.querySelector('#t-reload'), () => tapKey('KeyR'));
     hold(root.querySelector('#t-phone'), () => tapKey('KeyH'));
     hold(root.querySelector('#t-map'), () => tapKey('KeyM'));
@@ -199,12 +218,14 @@ export class TouchControls {
     const dz = 0.28;
     k.KeyW = y < -dz; k.KeyS = y > dz;
     k.KeyA = x < -dz; k.KeyD = x > dz;
-    k.ShiftLeft = Math.hypot(x, y) > 0.88;
+    k.ShiftLeft = (Math.hypot(x, y) > 0.88) || this._downHeld;
   }
 
   _clearKeys() {
     const k = this.game.keys;
     k.KeyW = k.KeyS = k.KeyA = k.KeyD = k.ShiftLeft = false;
+    k.KeyX = false;
+    this._downHeld = false;
     this.game.mouse.left = false;
     this.game.mouse.right = false;
     this._aimOn = false;
@@ -231,6 +252,13 @@ export class TouchControls {
     const show = g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active)
       && !(g.phone && g.phone.isOpen) && !(g.neon4 && g.neon4.modalOpen) && !g.hud.bigMapOpen;
     this.root.classList.toggle('on', show);
+    const isLudma = g.charId === 'ludma';
+    const isAbility = isLudma || g.charId === 'badym' || g.charId === 'bob';
+    const abil = [['#t-fly', isLudma], ['#t-down', isLudma && !!g.flight], ['#t-laser', isLudma], ['#t-roar', isAbility], ['#t-crush', isAbility]];
+    for (const [sel, on] of abil) {
+      const b = this.root.querySelector(sel);
+      if (b) b.classList.toggle('show', show && on);
+    }
     if (!show) {
       if (this._aimOn || this._joy.x || this._joy.y || g.keys.KeyW || g.keys.KeyA || g.keys.KeyS || g.keys.KeyD) {
         this._joy.x = 0; this._joy.y = 0;
