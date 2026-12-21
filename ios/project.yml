@@ -11,6 +11,12 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - path: NeonCoast5
+        excludes:
+          - www
+          - Info.plist
+      - path: NeonCoast5/www
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.neoncoast.five
@@ -28,16 +34,3 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         ENABLE_BITCODE: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    preBuildScripts:
-      - name: Copy www assets
-        script: |
-          set -e
-          SRC="$SRCROOT/../"
-          DST="$SRCROOT/NeonCoast5/www"
-          rm -rf "$DST"
-          mkdir -p "$DST"
-          cp "$SRC/index.html" "$DST/index.html"
-          cp -R "$SRC/src" "$DST/src"
-          cp -R "$SRC/vendor" "$DST/vendor"
-          cp -R "$SRC/assets" "$DST/assets"
-          echo "www copied: $(find "$DST" -type f | wc -l) files"
