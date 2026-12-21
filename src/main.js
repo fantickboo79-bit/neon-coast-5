@@ -981,11 +981,7 @@ class Game {
     this.syncCharButtons();
     this.hud.setCharacter(this.charDef);
     this.hud.notify(`Персонаж: ${this.charDef.name} — ${this.charDef.role}`);
-    if (id === 'ludma') {
-      this.hud.hint('Лудма Алба: <b>C</b> — полёт · <b>X</b> — лазер · <b>Q</b> — крик и гроза · <b>Z</b> — удар · <b>E</b> — чёрная дыра', 8);
-    } else if (id === 'chop') {
-      this.hud.hint('Шурик: <b>1–7</b> — оружие, <b>Shift</b> — быстрый бег. <b>T</b> — танец.', 6);
-    } else if (id === 'alexey') {
+    if (id === 'alexey') {
       const t = this.ensurePersonalTank();
       if (t) this.hud.notify('Алексей: личный танк с золотой отделкой ждёт у старта');
     }
@@ -1099,11 +1095,6 @@ class Game {
     if (this.story && !this.story.done) this.story.start();
     const nm = this.charDef.name;
     this.hud.notify(`Добро пожаловать в Пукичево — ${nm}`);
-    if (id === 'ludma') {
-      this.hud.hint('Лудма Алба: <b>C</b> — полёт · <b>X</b> — лазер · <b>Q</b> — крик и гроза · <b>Z</b> — удар · <b>E</b> — чёрная дыра / действие', 9);
-    } else {
-      this.hud.hint('Нажми <b>F</b> рядом с машиной. <b>1–7</b> — оружие. <b>V</b> — вид от первого лица. <b>E</b> — действие. <b>H</b> — телефон.', 8);
-    }
     if (id === 'alexey') {
       const t = this.ensurePersonalTank();
       if (t && !t.wrecked) this.hud.notify('Личный танк Алексея ждёт рядом (слева на дороге). F — сесть');
@@ -1356,7 +1347,6 @@ class Game {
     this.hud.setWeaponSlot(this.player.weapon);
     if (this.touch) this.touch.update();
     this.syncCharButtons();
-    this.hud.hint('Нажми <b>F</b> рядом с машиной, чтобы сесть. <b>V</b> — вид от первого лица. <b>T</b> — танец с Шуриком. <b>H</b> — телефон.', 7);
     this.refreshWeaponRig();
   }
 
@@ -1986,15 +1976,13 @@ class Game {
   toggleFlight() {
     if (this.player.inVehicle) { this.hud.notify('Сначала выйди из машины'); return; }
     this.flight = !this.flight;
-    if (this.flight) { this.player.onGround = false; this.player.vy = 4; this.hud.notify('Полёт включён: Space — вверх, Shift — вниз, C — приземлиться'); }
-    else this.hud.notify('Полёт выключен');
+    if (this.flight) { this.player.onGround = false; this.player.vy = 4; }
   }
 
   scream() {
     if (this.screamCd > 0) return;
     this.screamCd = 1.5;
     const p = this.player.position.clone();
-    this.hud.notify('ЛУДМА АЛБА ОРЁТ! Паника!');
     this.audio.scream?.();
     this.audio.hit(); this.audio.hit(); this.audio.hit();
     for (const ped of this.peds) {
@@ -2039,7 +2027,6 @@ class Game {
         this.damageCar(c, 110, p, false);
       }
     }
-    this.hud.notify('Сокрушительный удар!');
     this.audio.hit();
   }
 
@@ -2069,7 +2056,6 @@ class Game {
     group.add(light);
     this.scene.add(group);
     this.blackHole = { group, core, ring, ring2, light, pos, life: 7.5, age: 0, radius: 36 };
-    this.hud.notify('ЧЁРНАЯ ДЫРА! E — схлопнуть и швырнуть');
     this.audio.horn();
     this.audio.blackHole?.();
   }
@@ -2083,7 +2069,6 @@ class Game {
     this.blackHole = null;
     if (explode) {
       this.spawnExplosion(bh.pos.clone(), 20, 620, true);
-      this.hud.notify('Чёрная дыра схлопнулась!');
     }
   }
 

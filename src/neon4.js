@@ -2196,7 +2196,6 @@ export class Neon4 {
       }
       if (bestC._n4hp <= 0) {
         this.destroyBuildingCol(bestC, hp);
-        g.hud.notify('Лудма разрезал здание лазером!');
       }
     }
     // светофоры и скамейки вдоль луча
