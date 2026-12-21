@@ -7,16 +7,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta id="vp" name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<script>
-(function(){
-  try {
-    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (coarse && window.innerWidth < 1000 && window.innerHeight < 520) {
-      document.getElementById('vp').setAttribute('content', 'width=device-width,initial-scale=0.5,maximum-scale=1,user-scalable=no,viewport-fit=cover');
-    }
-  } catch (e) {}
-})();
-</script>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070c; touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -1144,6 +1134,83 @@
     .pause-foot { display: none; }
     .pause-main { padding: 18px 16px; min-height: 0; }
     .pp-grid, .pset-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== phone / touch readability: larger HUD, title, panels ===== */
+  @media (max-width: 900px), (pointer: coarse) {
+    #plate { left: 10px; top: 10px; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 13px; }
+    #plate-ava { width: 52px; height: 52px; font-size: 26px; border-radius: 14px; }
+    #plate-name { font-size: 22px; letter-spacing: 1px; }
+    #plate-role { font-size: 14px; }
+    #plate-meta { font-size: 12px; letter-spacing: 1.4px; }
+    #topright { top: 10px; right: 10px; }
+    #wanted { font-size: 24px; height: 26px; }
+    #cash { font-size: 36px; }
+    #clock { font-size: 15px; letter-spacing: 2px; }
+    #district { font-size: 13px; letter-spacing: 1.6px; }
+    #mission { top: 96px; left: 10px; max-width: 58vw; padding: 8px 12px; }
+    #mission-title { font-size: 12px; letter-spacing: 2px; }
+    #mission-text { font-size: 16px; }
+    #mission-time { font-size: 14px; }
+    #bottomleft { left: 10px; bottom: 10px; gap: 8px; }
+    #map-ring, #minimap { width: 126px; height: 126px; border-radius: 12px; }
+    #bars { width: 128px; gap: 5px; }
+    .bar { height: 18px; }
+    .bar b { font-size: 11px; line-height: 17px; letter-spacing: 1.2px; }
+    #hotbar { display: none; }
+    #weapon { right: 10px; bottom: 10px; min-width: 148px; padding: 8px 12px; }
+    #wname { font-size: 13px; letter-spacing: 1.6px; }
+    #wammo { font-size: 38px; }
+    #wammo small { font-size: 16px; }
+    #speedo { right: 10px; bottom: 112px; }
+    #spd { font-size: 48px; }
+    #speedo small { font-size: 12px; }
+    #tach { width: 130px; height: 8px; }
+    #gear { min-width: 38px; height: 38px; font-size: 23px; }
+    #notify { right: 10px; top: 36%; }
+    #notify div { font-size: 17px; padding: 9px 13px; max-width: 78vw; }
+    #hint { bottom: 124px; max-width: 88vw; font-size: 16px; padding: 9px 14px; line-height: 1.35; }
+    #btn-pause { width: 50px; height: 40px; font-size: 17px; top: 116px; right: 10px; transform: none; }
+    #btn-pause:hover, #btn-pause:active { transform: scale(.96); }
+    #compass { width: 200px; height: 36px; font-size: 12px; }
+    #crosshair { transform: scale(1.35); }
+
+    #title .t-stage { padding: 0 18px; }
+    .t-left { max-width: 94vw; }
+    .t-kicker { font-size: 12px; letter-spacing: 4px; margin-bottom: 8px; }
+    .t-logo .l1, .t-logo .l2 { font-size: clamp(56px, 19vw, 110px); }
+    .t-logo .l5 { font-size: clamp(66px, 23vw, 130px); }
+    .t-tag { font-size: 12px; letter-spacing: 2.4px; line-height: 1.5; }
+    #t-nav { width: 100%; gap: 10px; margin-top: 18px; }
+    .t-hit { padding: 14px 14px; gap: 10px; }
+    .t-hit .n { font-size: 13px; width: 24px; }
+    .t-hit .t b { font-size: 23px; letter-spacing: 2px; }
+    .t-hit .t em { font-size: 13px; letter-spacing: .6px; }
+    .t-hit .arr { font-size: 22px; }
+    #title .t-ver, #title .tm-hints { display: none; }
+    #title .t-note { font-size: 15px; bottom: 24px; padding: 9px 18px; }
+
+    #t-panel .card { max-height: 92vh; padding: 16px 16px; }
+    #t-panel .card h2 { font-size: 22px; letter-spacing: 3px; }
+    #t-panel .card .lead { font-size: 12px; letter-spacing: 2px; margin-bottom: 12px; }
+    #t-panel .card h3 { font-size: 14px; margin: 14px 0 8px; letter-spacing: 2px; }
+    #t-panel .card p, #t-panel .card li { font-size: 16px; line-height: 1.55; }
+    #t-panel .card .back { font-size: 16px; padding: 12px 18px; letter-spacing: 2px; }
+    #t-panel .card.wide { width: 97vw; }
+    .t-chars { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .t-char { padding: 12px 10px; }
+    .t-char h4 { font-size: 19px; }
+    .t-char .role { font-size: 13px; }
+    .t-char .tag { font-size: 13px; min-height: 0; }
+    .t-char ul { font-size: 12.5px; line-height: 1.45; }
+    .t-char .badge { font-size: 10px; letter-spacing: 1.2px; }
+    #t-panel .card .t-row select, #t-panel .card .t-row span { font-size: 15px; }
+    .char-row button { font-size: 13px; padding: 9px 12px; }
+
+    #phone .ph-app, #phone .ph-grid { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+    #phone .ph-homebtn { width: 2.9em; height: 2.9em; }
+    #bigmap #bm-card { touch-action: pan-y; }
+    #bm-close-btn { font-size: 14px; padding: 10px 16px; letter-spacing: 1.5px; }
   }
 </style>
 </head>

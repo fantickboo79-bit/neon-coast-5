@@ -71,6 +71,8 @@ export class Phone {
       }
     });
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());
+    const dim = this.root.querySelector('.ph-dim');
+    if (dim) dim.addEventListener('pointerdown', (e) => { e.preventDefault(); this.close(); });
     this.syncClock(true);
   }
 
@@ -114,7 +116,7 @@ export class Phone {
     g.audio.uiClose?.();
     if (g.started && !g.paused && !(g.intro && g.intro.active)) {
       g.clock.getDelta();
-      g.canvas.requestPointerLock?.();
+      if (!g.touch || !g.touch.enabled) g.canvas.requestPointerLock?.();
     }
   }
 

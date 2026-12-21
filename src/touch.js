@@ -29,27 +29,31 @@ export class TouchControls {
 #touch-joy { position:absolute; left:26px; bottom:26px; width:136px; height:136px; border-radius:50%; background:rgba(12,16,28,0.42); border:2px solid rgba(255,255,255,0.28); box-shadow:0 0 18px rgba(0,0,0,0.35); }
 #touch-joy .knob { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75), rgba(160,210,255,0.35)); border:2px solid rgba(255,255,255,0.55); }
 #touch-ui .t-btn { position:absolute; pointer-events:auto; touch-action:none; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(12,16,28,0.5); border:2px solid rgba(255,255,255,0.3); color:#eaf2ff; font-weight:800; font-size:13px; letter-spacing:0.5px; text-shadow:0 1px 2px rgba(0,0,0,0.7); box-shadow:0 0 14px rgba(0,0,0,0.3); }
-#touch-ui .t-btn.small { width:52px; height:52px; font-size:12px; }
-#touch-ui .t-btn.big { width:86px; height:86px; font-size:15px; }
-#touch-ui .t-btn.mid { width:64px; height:64px; font-size:13px; }
+#touch-ui .t-btn.small { width:56px; height:56px; font-size:12px; }
+#touch-ui .t-btn.big { width:92px; height:92px; font-size:16px; }
+#touch-ui .t-btn.mid { width:70px; height:70px; font-size:13px; }
 #touch-ui .t-btn.down { background:rgba(90,160,255,0.55); border-color:#bfe0ff; transform:scale(0.95); }
-#t-fire { right:22px; bottom:26px; background:rgba(120,24,30,0.55); border-color:rgba(255,140,140,0.55); }
-#t-aim { right:118px; bottom:44px; }
-#t-jump { right:34px; bottom:126px; }
-#t-act { right:22px; bottom:206px; background:rgba(30,80,60,0.55); }
-#t-enter { right:84px; bottom:198px; background:rgba(80,60,20,0.55); }
-#t-reload { right:142px; bottom:126px; }
-#t-phone { right:22px; bottom:272px; }
-#t-map { right:84px; bottom:262px; }
-#t-wpn { right:146px; bottom:212px; }
+#t-fire { right:20px; bottom:22px; background:rgba(120,24,30,0.55); border-color:rgba(255,140,140,0.55); }
+#t-aim { right:120px; bottom:38px; }
+#t-jump { right:30px; bottom:124px; }
+#t-reload { right:108px; bottom:118px; }
+#t-act { right:20px; bottom:204px; background:rgba(30,80,60,0.55); }
+#t-enter { right:84px; bottom:194px; background:rgba(80,60,20,0.55); }
+#t-map { right:20px; bottom:268px; }
+#t-phone { right:84px; bottom:258px; }
+#t-wpn { right:20px; bottom:332px; }
+#t-view { right:84px; bottom:322px; }
 #touch-ui .t-btn.t-ability { display:none; }
 #touch-ui .t-btn.t-ability.show { display:flex; }
-#t-fly { left:24px; bottom:178px; background:rgba(30,80,140,0.55); }
-#t-down { left:88px; bottom:178px; background:rgba(30,80,140,0.55); }
-#t-laser { left:24px; bottom:240px; background:rgba(130,30,120,0.55); }
-#t-roar { left:88px; bottom:240px; background:rgba(130,85,20,0.55); }
-#t-crush { left:152px; bottom:240px; background:rgba(130,30,30,0.55); }
-@media (max-width:760px) { #touch-joy { width:118px; height:118px; left:18px; bottom:18px; } #touch-joy .knob { width:50px; height:50px; margin:-25px 0 0 -25px; } }
+#t-fly { left:16px; bottom:172px; background:rgba(30,80,140,0.55); }
+#t-down { left:80px; bottom:172px; background:rgba(30,80,140,0.55); }
+#t-laser { left:16px; bottom:234px; background:rgba(130,30,120,0.55); }
+#t-roar { left:80px; bottom:234px; background:rgba(130,85,20,0.55); }
+#t-crush { left:144px; bottom:234px; background:rgba(130,30,30,0.55); }
+#t-exit { position:fixed; top:calc(env(safe-area-inset-top,0px) + 10px); right:calc(env(safe-area-inset-right,0px) + 10px); z-index:90; display:none; pointer-events:auto; touch-action:manipulation; padding:12px 18px; border-radius:12px; background:rgba(140,24,30,0.9); border:2px solid #ffb0b0; color:#fff; font-weight:900; font-size:16px; letter-spacing:1px; text-shadow:0 1px 2px rgba(0,0,0,0.7); box-shadow:0 6px 22px rgba(0,0,0,0.6); user-select:none; -webkit-user-select:none; }
+#t-exit.on { display:block; }
+#t-exit:active { transform:scale(0.96); }
+@media (max-width:760px) { #touch-joy { width:128px; height:128px; left:18px; bottom:18px; } #touch-joy .knob { width:54px; height:54px; margin:-27px 0 0 -27px; } }
 `;
     document.head.appendChild(st);
   }
@@ -70,6 +74,7 @@ export class TouchControls {
       <div id="t-phone" class="t-btn small">ТЕЛ</div>
       <div id="t-map" class="t-btn small">КАРТА</div>
       <div id="t-wpn" class="t-btn small">ОРУЖ</div>
+      <div id="t-view" class="t-btn small">ВИД</div>
       <div id="t-fly" class="t-btn small t-ability">ЛЁТ</div>
       <div id="t-down" class="t-btn small t-ability">ВНИЗ</div>
       <div id="t-laser" class="t-btn small t-ability">ЛАЗЕР</div>
@@ -77,6 +82,22 @@ export class TouchControls {
       <div id="t-crush" class="t-btn small t-ability">УДАР</div>`;
     document.body.appendChild(root);
     this.root = root;
+    // Persistent touch exit: visible whenever phone or big map is open.
+    const exit = document.createElement('div');
+    exit.id = 't-exit';
+    exit.textContent = '✕ ЗАКРЫТЬ';
+    document.body.appendChild(exit);
+    this.exitBtn = exit;
+    const closeOverlays = () => {
+      const g = this.game;
+      if (g.phone && g.phone.isOpen) { g.phone.close(); return; }
+      if (g.hud && g.hud.bigMapOpen) { g.hud.toggleBigMap(g); }
+    };
+    exit.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      closeOverlays();
+    });
+    exit.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
     this.joy = root.querySelector('#touch-joy');
     this.knob = root.querySelector('#touch-joy .knob');
     const moveZone = root.querySelector('#touch-move');
@@ -188,6 +209,7 @@ export class TouchControls {
     hold(root.querySelector('#t-reload'), () => tapKey('KeyR'));
     hold(root.querySelector('#t-phone'), () => tapKey('KeyH'));
     hold(root.querySelector('#t-map'), () => tapKey('KeyM'));
+    hold(root.querySelector('#t-view'), () => tapKey('KeyV'));
     hold(root.querySelector('#t-wpn'), () => {
       const g = this.game;
       const order = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'rpg', 'minigun', 'pva', 'hammer'];
@@ -236,6 +258,7 @@ export class TouchControls {
   setEnabled(on) {
     this.enabled = !!on;
     this.root.classList.remove('on');
+    if (this.exitBtn) this.exitBtn.classList.remove('on');
     if (!this.enabled) {
       this._clearKeys();
       this._joy.x = 0; this._joy.y = 0;
@@ -252,6 +275,8 @@ export class TouchControls {
     const show = g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active)
       && !(g.phone && g.phone.isOpen) && !(g.neon4 && g.neon4.modalOpen) && !g.hud.bigMapOpen;
     this.root.classList.toggle('on', show);
+    const overlayOpen = !!(g.phone && g.phone.isOpen) || !!g.hud.bigMapOpen;
+    if (this.exitBtn) this.exitBtn.classList.toggle('on', this.enabled && overlayOpen && g.started && !g.paused && !(g.title && g.title.visible) && !(g.intro && g.intro.active));
     const isLudma = g.charId === 'ludma';
     const isAbility = isLudma || g.charId === 'badym' || g.charId === 'bob';
     const abil = [['#t-fly', isLudma], ['#t-down', isLudma && !!g.flight], ['#t-laser', isLudma], ['#t-roar', isAbility], ['#t-crush', isAbility]];

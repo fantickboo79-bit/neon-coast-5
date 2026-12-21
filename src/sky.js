@@ -148,23 +148,25 @@ export class SkySystem {
     this.cloudMatB = new THREE.SpriteMaterial({
       map: this.cloudTex, transparent: true, opacity: 0.62, depthWrite: false, fog: false, toneMapped: false, color: 0xeaf2ff,
     });
-    // облака: группы спрайтов, дрейфуют по ветру и заворачиваются по кругу.
-    // На мобильных (iOS WKWebView/WebGL) спрайты-облака рисуются чёрным диском —
-    // небо остаётся чистым, облака только на десктопе.
-    if (this.game.isMobile) {
-      this.built = true;
-      return;
-    }
+    // Clouds stay enabled on mobile too. Their texture is a plain alpha canvas;
+    // the old "black sky" came from autoDegrade hiding the cloud group and
+    // shrinking camera.far below the sky dome — not from the sprites.
+    const mobile = !!this.game.isMobile;
+    this.cloudTex.needsUpdate = true;
     const group = new THREE.Group();
     group.name = 'clouds';
-    for (let i = 0; i < 42; i++) {
+    const count = mobile ? 26 : 42;
+    const spread = mobile ? 300 : 1100;
+    for (let i = 0; i < count; i++) {
       const mat = i % 3 === 0 ? this.cloudMatB : this.cloudMatA;
       const sp = new THREE.Sprite(mat);
       const cluster = i % 2 === 0;
-      const x = (Math.random() - 0.5) * 2200;
-      const z = (Math.random() - 0.5) * 2200;
-      const y = 135 + Math.random() * 140;
-      const s = cluster ? 130 + Math.random() * 130 : 70 + Math.random() * 80;
+      const x = (Math.random() - 0.5) * 2 * spread;
+      const z = (Math.random() - 0.5) * 2 * spread;
+      const y = mobile ? 118 + Math.random() * 62 : 135 + Math.random() * 140;
+      const s = mobile
+        ? (cluster ? 80 + Math.random() * 55 : 45 + Math.random() * 40)
+        : (cluster ? 130 + Math.random() * 130 : 70 + Math.random() * 80);
       sp.position.set(x, y, z);
       sp.scale.set(s * 1.9, s * (cluster ? 0.72 : 0.55), 1);
       group.add(sp);
@@ -234,13 +236,17 @@ export class SkySystem {
     const focus = g.player ? g.player.position : { x: 0, z: 0 };
 
     // облака: дрейф + заворачивание по миру (не вокруг игрока — иначе плывут при движении камеры)
+    // Clouds: sprites keep working on mobile; wrap them around the player and
+    // keep the cluster inside camera.far so they never clip into black quads.
+    const mobileClouds = !!g.isMobile;
+    const spread = mobileClouds ? 300 : 1400;
     for (const c of this.clouds) {
       const sp = c.sprite;
       sp.position.x += this.wind * c.speed * dt;
-      if (sp.position.x > 1400) sp.position.x -= 2800;
-      if (sp.position.x < -1400) sp.position.x += 2800;
-      if (sp.position.z > 1400) sp.position.z -= 2800;
-      if (sp.position.z < -1400) sp.position.z += 2800;
+      if (sp.position.x > focus.x + spread) sp.position.x -= spread * 2;
+      if (sp.position.x < focus.x - spread) sp.position.x += spread * 2;
+      if (sp.position.z > focus.z + spread) sp.position.z -= spread * 2;
+      if (sp.position.z < focus.z - spread) sp.position.z += spread * 2;
     }
     void focus;
 

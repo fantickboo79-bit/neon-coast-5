@@ -1207,7 +1207,9 @@ class Game {
     let pr = q === 'ultra' ? Math.min(dpr, 1.25)
       : q === 'high' ? Math.min(dpr, 1.0)
         : q === 'low' ? 0.7 : 0.9;
-    if (this.isMobile) pr = Math.min(pr, q === 'low' ? 0.4 : 0.55);
+    // Phones render at native-ish resolution so the image stays sharp; cost is
+    // trimmed through shadows/bloom/far instead of a blurry upscaled buffer.
+    if (this.isMobile) pr = Math.min(dpr, q === 'low' ? 1.5 : q === 'medium' ? 1.75 : 2.0);
     this._basePr = pr;
     this._dynPr = 0;
     this._perfAcc = 0; this._perfN = 0;
@@ -1225,7 +1227,7 @@ class Game {
     }
     if (this.world) this.world.setQuality(q);
     if (this.isMobile) {
-      const far = q === 'low' ? 280 : 380;
+      const far = q === 'low' ? 480 : q === 'medium' ? 600 : 700;
       if (this.camera.far !== far) {
         this.camera.far = far;
         this.camera.updateProjectionMatrix();
@@ -1484,17 +1486,21 @@ class Game {
       // обновлять карту теней — она остаётся замороженной, без перекомпиляции.
       if (this.world && this.world.setShadows) this.world.setShadows(false);
     } else if (step === 2) {
-      this.camera.far = this.isMobile ? 200 : 1500;
+      // Never drop far below the sky dome radius or hide clouds: that turned the
+      // whole sky black on iPhone. Only trim slightly and keep the dome synced.
+      const minFar = this.isMobile ? 420 : 1000;
+      this.camera.far = Math.max(minFar, this.camera.far * 0.85);
       this.camera.updateProjectionMatrix();
       if (this.world && this.world.syncSky) this.world.syncSky(this.camera);
-      if (this.sky && this.sky.group) this.sky.group.visible = false;
     } else if (step === 3) {
-      const pr = Math.max(this.isMobile ? 0.3 : 0.55, this.renderer.getPixelRatio() * 0.8);
+      const minPr = this.isMobile ? 1.0 : 0.55;
+      const pr = Math.max(minPr, this.renderer.getPixelRatio() * 0.88);
       this.renderer.setPixelRatio(pr);
       this.composer?.setPixelRatio?.(pr);
       this.resize();
     } else if (step === 4) {
-      this.camera.far = this.isMobile ? 180 : 1000;
+      const minFar = this.isMobile ? 420 : 1000;
+      this.camera.far = Math.max(minFar, this.camera.far * 0.9);
       this.camera.updateProjectionMatrix();
       if (this.world && this.world.syncSky) this.world.syncSky(this.camera);
       if (this.bloom) this.bloom.enabled = false;
@@ -1527,7 +1533,9 @@ class Game {
         this._fpsAcc = 0; this._fpsN = 0; this._fpsCheckT = 0;
         this.lastFps = Math.round(fps);
         if (fps < 45) this._lowFpsT++; else this._lowFpsT = 0;
-        if (this._lowFpsT >= 1 && fps < 45 && this._autoDegraded < 4 && this.time > 6) this.autoDegrade();
+        const need = this.isMobile ? 2 : 1;
+        const fpsLimit = this.isMobile ? 38 : 45;
+        if (this._lowFpsT >= need && fps < fpsLimit && this._autoDegraded < 4 && this.time > 6) this.autoDegrade();
       }
     }
     // на паузе мир, таймеры и анимации полностью заморожены (рендерится только застывший кадр)
@@ -1540,7 +1548,7 @@ class Game {
         this._perfAcc = 0; this._perfN = 0;
         const cur = this.renderer.getPixelRatio();
         const hi = this.quality === 'high' || this.quality === 'ultra';
-        const minPr = hi ? Math.max(0.85, (this._basePr || 1) * 0.9) : (this.isMobile ? 0.3 : 0.6);
+        const minPr = hi ? Math.max(0.85, (this._basePr || 1) * 0.9) : (this.isMobile ? 1.0 : 0.6);
         if (avg > 0.034 && cur > minPr) {
           this._dynPr = Math.max(minPr, cur - 0.1);
           this.renderer.setPixelRatio(this._dynPr);
