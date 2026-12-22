@@ -712,7 +712,7 @@
   .ph-device {
     --ph-h: min(92vh, 760px);
     position: relative; height: var(--ph-h); width: calc(var(--ph-h) * 0.5);
-    font-size: calc(var(--ph-h) / 37);
+    font-size: calc(var(--ph-h) / 37 * var(--ts, 1));
     border-radius: 3.1em;
     background: linear-gradient(100deg, #f4e0c4 0%, #e2bd91 12%, #c99a6b 38%, #f0d7b6 55%, #cfa274 78%, #a97c52 100%);
     box-shadow: 0 0 0 .09em #8b6844, 0 0 0 .22em #3a2a1c, 0 2.2em 5em rgba(0,0,0,.75), 0 0 3.5em rgba(255,190,120,.16);
@@ -1281,6 +1281,44 @@
   body.hud-off-pausebtn #btn-pause,
   body.hud-off-pausebtn #t-pause,
   body.hud-off-hotbar #hotbar { display: none !important; }
+
+  /* ===== user text scale (--ts) ===== */
+  #plate-name { font-size: calc(18px * var(--ts, 1)); }
+  #plate-role { font-size: calc(12px * var(--ts, 1)); }
+  #plate-meta { font-size: calc(10px * var(--ts, 1)); }
+  #cash { font-size: calc(28px * var(--ts, 1)); }
+  #clock { font-size: calc(12px * var(--ts, 1)); }
+  #district { font-size: calc(11px * var(--ts, 1)); }
+  #wanted { font-size: calc(18px * var(--ts, 1)); }
+  #mission-title { font-size: calc(10px * var(--ts, 1)); }
+  #mission-text { font-size: calc(14px * var(--ts, 1)); }
+  #mission-time { font-size: calc(12px * var(--ts, 1)); }
+  .bar b { font-size: calc(10px * var(--ts, 1)); }
+  #wname { font-size: calc(10px * var(--ts, 1)); }
+  #wammo { font-size: calc(28px * var(--ts, 1)); }
+  #spd { font-size: calc(40px * var(--ts, 1)); }
+  #notify div { font-size: calc(15px * var(--ts, 1)); }
+  #hint { font-size: calc(15px * var(--ts, 1)); }
+  #compass { font-size: calc(10px * var(--ts, 1)); }
+  .pause-logo b { font-size: calc(20px * var(--ts, 1)); }
+  .pause-logo small { font-size: calc(8px * var(--ts, 1)); }
+  .pause-tabs button span { font-size: calc(11px * var(--ts, 1)); }
+  .pp-head h2 { font-size: calc(20px * var(--ts, 1)); }
+  .pp-head p { font-size: calc(12px * var(--ts, 1)); }
+  .pp-kicker { font-size: calc(10px * var(--ts, 1)); }
+  .pbtn span { font-size: calc(13px * var(--ts, 1)); }
+  .pbtn em { font-size: calc(10px * var(--ts, 1)); }
+  .pcard h3 { font-size: calc(11px * var(--ts, 1)); }
+  .pcard p, .pset-grid .row { font-size: calc(13px * var(--ts, 1)); }
+  .pset-grid .row > span { font-size: calc(12px * var(--ts, 1)); }
+  .hud-row-txt b { font-size: calc(14px * var(--ts, 1)); }
+  .hud-row-txt em { font-size: calc(11px * var(--ts, 1)); }
+  #title .t-char h4 { font-size: calc(20px * var(--ts, 1)); }
+  #title .t-char .role { font-size: calc(12px * var(--ts, 1)); }
+  #title .t-char .tag { font-size: calc(13px * var(--ts, 1)); }
+  #title .t-panel h2 { font-size: calc(28px * var(--ts, 1)); }
+  #title .t-panel p { font-size: calc(13px * var(--ts, 1)); }
+  #title .t-btn { font-size: calc(13px * var(--ts, 1)); }
 </style>
 </head>
 <body>
@@ -1455,10 +1493,13 @@
                 <option value="ultra">Ультра</option>
               </select>
             </div>
-            <div class="row"><span>Дальность прорисовки</span><input id="drawdist" type="range" min="400" max="2000" step="50" value="900"><b id="drawdist-v">900</b></div>
+            <div class="row"><span>Дальность прорисовки</span><input id="drawdist" type="range" min="400" max="2600" step="50" value="2000"><b id="drawdist-v">2000</b></div>
             <div class="row"><span>Чёткость (разрешение)</span><input id="renderres" type="range" min="60" max="200" step="5" value="100"><b id="renderres-v">100%</b></div>
+            <div class="row"><span>DLSS-апскейл</span><input id="dlss" type="checkbox" checked><em class="dim">рендер ниже + шарпинг как в DLSS</em></div>
             <div class="row"><span>Тени</span><input id="shadows" type="checkbox" checked><em class="dim">тени от солнца и машин</em></div>
             <div class="row"><span>Авто-оптимизация</span><input id="autofps" type="checkbox" checked><em class="dim">снижает детали при FPS &lt; 45</em></div>
+            <h3>ТЕКСТ</h3>
+            <div class="row"><span>Размер текста</span><input id="textscale" type="range" min="80" max="160" step="5" value="100"><b id="textscale-v">100%</b></div>
             <h3>ЗВУК</h3>
             <div class="row"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="65"><b id="volume-v">65</b></div>
             <h3>УПРАВЛЕНИЕ</h3>

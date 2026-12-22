@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CITY, createWorld } from './world.js';
 import {
   Player, Ped, Cop, TrafficCar, PoliceCar, Car, resolveCircle, clampToCity, clampToWorld,
@@ -138,22 +139,27 @@ class Game {
     this._fpsCheckT = 0;
     this.started = false;
     this.quality = 'medium';
-    if (this.isMobile) this.quality = 'low';
+    if (this.isMobile) this.quality = 'ultra';
     // Пользовательские настройки графики (пауза → Настройки), переживают перезапуск.
-    this.drawDist = null;
+    this.drawDist = this.isMobile ? 2000 : null;
     this.renderScale = 100;
-    this.shadowsPref = null;
+    this.shadowsPref = true;
+    this.dlss = this.isMobile;
+    this.textScale = 1;
     try {
-      const raw = localStorage.getItem('gta6_gfx_v1');
+      const raw = localStorage.getItem('gta6_gfx_v2');
       if (raw) {
         const s = JSON.parse(raw);
         if (s.autoFps === false) this.autoFps = false;
-        if (Number.isFinite(s.drawDist)) this.drawDist = Math.max(400, Math.min(2000, s.drawDist));
+        if (Number.isFinite(s.drawDist)) this.drawDist = Math.max(400, Math.min(2600, s.drawDist));
         if (Number.isFinite(s.renderScale)) this.renderScale = Math.max(60, Math.min(200, s.renderScale));
         if (typeof s.shadowsPref === 'boolean') this.shadowsPref = s.shadowsPref;
+        if (typeof s.dlss === 'boolean') this.dlss = s.dlss;
+        if (Number.isFinite(s.textScale)) this.textScale = Math.max(0.8, Math.min(1.6, s.textScale));
         if (['low', 'medium', 'high', 'ultra'].includes(s.quality)) this.quality = s.quality;
       }
     } catch (err) { /* damaged settings -> defaults */ }
+    this.applyTextScale();
 
     this.keys = Object.create(null);
     this.mouse = { dx: 0, dy: 0, left: false, right: false };
@@ -317,6 +323,41 @@ class Game {
     this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.24, 0.75, 0.94);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
+    // DLSS-подобный апскейл: сцена рендерится в пониженном внутреннем разрешении,
+    // затем кадр растягивается на нативный буфер с адаптивным контрастным шарпингом (CAS).
+    this.sharpen = new ShaderPass({
+      uniforms: {
+        tDiffuse: { value: null },
+        resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        sharpness: { value: 0.62 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D tDiffuse;
+        uniform vec2 resolution;
+        uniform float sharpness;
+        varying vec2 vUv;
+        void main() {
+          vec2 px = 1.0 / resolution;
+          vec4 c = texture2D(tDiffuse, vUv);
+          vec3 n = texture2D(tDiffuse, vUv + vec2(0.0, px.y)).rgb;
+          vec3 s = texture2D(tDiffuse, vUv - vec2(0.0, px.y)).rgb;
+          vec3 e = texture2D(tDiffuse, vUv + vec2(px.x, 0.0)).rgb;
+          vec3 w = texture2D(tDiffuse, vUv - vec2(px.x, 0.0)).rgb;
+          vec3 blur = (n + s + e + w) * 0.25;
+          vec3 detail = c.rgb - blur;
+          float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+          float edge = smoothstep(0.02, 0.35, abs(lum - dot(blur, vec3(0.299, 0.587, 0.114))));
+          vec3 outRgb = c.rgb + detail * sharpness * (0.55 + edge * 0.9);
+          outRgb = clamp(outRgb, 0.0, 1.0);
+          gl_FragColor = vec4(outRgb, c.a);
+        }
+      `,
+    });
+    this.composer.addPass(this.sharpen);
 
     await step(58, 'НАСЕЛЕНИЕ…');
     this.spawnPlayer();
@@ -826,6 +867,20 @@ class Game {
       this.applyQuality();
       this.saveGfxSettings();
     };
+    const dl = $('dlss');
+    if (dl) dl.onchange = (e) => {
+      this.dlss = e.target.checked;
+      this.applyQuality();
+      this.saveGfxSettings();
+    };
+    const ts = $('textscale'), tsV = $('textscale-v');
+    if (ts) ts.oninput = (e) => {
+      const v = Number(e.target.value);
+      this.textScale = v / 100;
+      if (tsV) tsV.textContent = v + '%';
+      this.applyTextScale();
+      this.saveGfxSettings();
+    };
     const vol = $('volume'), volV = $('volume-v');
     if (vol) vol.oninput = (e) => {
       this.audio.setVolume(Number(e.target.value) / 100);
@@ -949,7 +1004,7 @@ class Game {
     const dd = $('drawdist'), ddV = $('drawdist-v');
     if (dd) {
       const far = Math.round(this.drawDist || (this.camera && this.camera.far) || 900);
-      dd.value = String(Math.max(400, Math.min(2000, far)));
+      dd.value = String(Math.max(400, Math.min(2600, far)));
       if (ddV) ddV.textContent = dd.value + ' м';
     }
     const rr = $('renderres'), rrV = $('renderres-v');
@@ -959,6 +1014,14 @@ class Game {
     }
     const sh = $('shadows');
     if (sh) sh.checked = this.shadowsPref === null || this.shadowsPref === undefined ? this.quality !== 'low' : !!this.shadowsPref;
+    const dl = $('dlss');
+    if (dl) dl.checked = !!this.dlss;
+    const ts = $('textscale'), tsV = $('textscale-v');
+    if (ts) {
+      const v = Math.round((this.textScale || 1) * 100);
+      ts.value = String(v);
+      if (tsV) tsV.textContent = v + '%';
+    }
     const vol = $('volume'), volV = $('volume-v');
     if (vol) { vol.value = Math.round((this.audio?.volume ?? 0.65) * 100); if (volV) volV.textContent = vol.value; }
     const sens = $('sens'), sensV = $('sens-v');
@@ -1291,6 +1354,27 @@ class Game {
     ];
   }
 
+  _applyPixelRatios(outPr) {
+    const q = this.quality;
+    // DLSS-фактор: внутренний рендер ниже нативного, апскейл + шарпинг в композере.
+    const f = this.dlss ? (q === 'ultra' ? 0.78 : q === 'high' ? 0.72 : 0.66) : 1;
+    this._curOutPr = outPr;
+    this._curRenderPr = outPr * f;
+    this.renderer.setPixelRatio(outPr);
+    if (this.composer) this.composer.setPixelRatio(this._curRenderPr);
+    if (this.sharpen) {
+      this.sharpen.enabled = !!this.dlss;
+      this.sharpen.uniforms.resolution.value.set(
+        Math.max(1, Math.round(window.innerWidth * this._curRenderPr)),
+        Math.max(1, Math.round(window.innerHeight * this._curRenderPr)));
+    }
+  }
+
+  applyTextScale() {
+    const v = Math.max(0.8, Math.min(1.6, this.textScale || 1));
+    document.documentElement.style.setProperty('--ts', String(v));
+  }
+
   applyQuality() {
     const q = this.quality;
     const dpr = window.devicePixelRatio || 1;
@@ -1302,22 +1386,20 @@ class Game {
     this._basePr = pr;
     this._dynPr = 0;
     this._perfAcc = 0; this._perfN = 0;
-    this.renderer.setPixelRatio(pr);
-    // композер держит собственный pixelRatio: без синхронизации он рендерит в старом разрешении
-    if (this.composer) this.composer.setPixelRatio(pr);
+    this._applyPixelRatios(pr);
     // shadowMap.enabled не трогаем в рантайме: смена флага меняет ключ всех шейдеров
     // и вызывает многомиллисекундную (до секунд) пересборку программ на кадре.
     // Тени регулируются в world.setQuality через частоту обновления карты теней.
-    // bloom — самый дорогой проход: только high/ultra
+    // bloom — дорогой проход: high/ultra, на мобиле с меньшей силой
     if (this.bloom) {
-      this.bloom.enabled = (q === 'high' || q === 'ultra') && !this.isMobile;
-      this.bloom.strength = q === 'ultra' ? 0.38 : 0.26;
+      this.bloom.enabled = (q === 'high' || q === 'ultra');
+      this.bloom.strength = this.isMobile ? (q === 'ultra' ? 0.3 : 0.22) : (q === 'ultra' ? 0.38 : 0.26);
       this.bloom.radius = 0.35;
     }
     if (this.world) this.world.setQuality(q);
     const shOn = this.shadowsPref === null || this.shadowsPref === undefined ? q !== 'low' : !!this.shadowsPref;
     if (this.world && this.world.setShadows) this.world.setShadows(shOn);
-    const farMobile = q === 'low' ? 700 : q === 'medium' ? 900 : q === 'high' ? 1200 : 1500;
+    const farMobile = q === 'low' ? 700 : q === 'medium' ? 900 : q === 'high' ? 1400 : 2000;
     const farDesktop = q === 'low' ? 1400 : q === 'medium' ? 2000 : q === 'high' ? 2600 : 3200;
     const far = this.drawDist || (this.isMobile ? farMobile : farDesktop);
     if (this.camera.far !== far) {
@@ -1330,9 +1412,10 @@ class Game {
 
   saveGfxSettings() {
     try {
-      localStorage.setItem('gta6_gfx_v1', JSON.stringify({
+      localStorage.setItem('gta6_gfx_v2', JSON.stringify({
         quality: this.quality, autoFps: this.autoFps !== false,
         drawDist: this.drawDist, renderScale: this.renderScale, shadowsPref: this.shadowsPref,
+        dlss: !!this.dlss, textScale: this.textScale || 1,
       }));
     } catch (err) { /* storage disabled -> settings live for the session */ }
   }
@@ -1651,13 +1734,11 @@ class Game {
         const minPr = hi ? Math.max(0.85, (this._basePr || 1) * 0.9) : (this.isMobile ? 1.0 : 0.6);
         if (avg > 0.034 && cur > minPr) {
           this._dynPr = Math.max(minPr, cur - 0.1);
-          this.renderer.setPixelRatio(this._dynPr);
-          if (this.composer) this.composer.setPixelRatio?.(this._dynPr);
+          this._applyPixelRatios(this._dynPr);
           this.resize();
         } else if (avg < 0.02 && this._dynPr && cur < (this._basePr || cur)) {
           this._dynPr = Math.min(this._basePr || cur, cur + 0.05);
-          this.renderer.setPixelRatio(this._dynPr);
-          if (this.composer) this.composer.setPixelRatio?.(this._dynPr);
+          this._applyPixelRatios(this._dynPr);
           this.resize();
         }
       }
@@ -1668,7 +1749,7 @@ class Game {
       if (this._pausedSkip & 1) return;
     }
     if (this.world && this.world.syncSky) this.world.syncSky(this.camera);
-    if (this.bloom && this.bloom.enabled) this.composer.render();
+    if (this.composer && ((this.bloom && this.bloom.enabled) || this.dlss)) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
     if (this.phone) this.phone.grabFrame();
   }
